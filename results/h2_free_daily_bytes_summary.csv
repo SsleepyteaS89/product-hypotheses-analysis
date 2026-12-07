@@ -1,0 +1,12 @@
+metric,value
+free_limit_users,64
+free_user_days,258
+limit_bytes,524288000
+limit_mb,500.0
+median_mb,78.953
+p90_mb,366.902
+p95_mb,462.896
+p99_mb,582.352
+max_mb,802.078
+days_ge_500mb,11
+pct_days_ge_500mb,4.264

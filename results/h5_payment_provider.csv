@@ -1,0 +1,5 @@
+provider_id,name,orders,paid,paid_pct,failed,pending,base_currency
+2,Yookassa,134437,69716,51.86,53837,10884,RUB
+1,TipTopPay,1036,53,5.12,92,891,KZT
+3,Heleket,384,24,6.25,0,360,USD
+,,149,149,100.0,0,0,

@@ -1,0 +1,48 @@
+=== ./data_extracted summary ===
+total_files=63240 total_bytes=52589491635 nested_zips=926 extracted___unzipped_dirs_inside=62314
+file_type_counts={'log': 59750, 'txt': 2550, 'zip': 926, 'md': 14}
+
+structure: logs/<user_id>/<NAME>__unzipped/{ *.log, vpn_access_log.txt, vpn_error_log.txt, peepster_logs.txt, pipster-net-probe.md }
+
+=== sample (first 40 entries; FULL listing kept out of repo at work/data_extracted_tree_full.txt) ===
+data_extracted/logs/1000770/DAO2BF59R0.zip	3463452
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/ 2026-09-20T17.48.56.048.log	56231
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/ 2026-09-20T20.12.03.012.log	47824
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/ 2026-09-20T21.25.03.025.log	36779
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/peepster_logs.txt	4004
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/vpn_access_log.txt	29749947
+data_extracted/logs/1000770/DAO2BF59R0__unzipped/vpn_error_log.txt	459335
+data_extracted/logs/1000770/DAQMK0RHNC.zip	3749136
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-20T17.48.56.048.log	56231
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-20T20.12.03.012.log	47824
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-20T21.25.03.025.log	68601
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-22T11.16.11.016.log	255915
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-23T23.51.02.051.log	48378
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-23T23.54.59.054.log	41522
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-24T17.58.02.058.log	57754
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-24T19.37.14.037.log	64192
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-24T21.03.31.003.log	47496
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-24T21.08.52.008.log	79335
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/ 2026-09-24T21.20.39.020.log	18699
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/peepster_logs.txt	3782
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/vpn_access_log.txt	31522446
+data_extracted/logs/1000770/DAQMK0RHNC__unzipped/vpn_error_log.txt	847613
+data_extracted/logs/1002385/DALI0STEOG.zip	10196287
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-09T18.11.11.011.log	57985
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-09T23.54.15.054.log	61043
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-10T12.46.29.046.log	68882
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-10T17.24.44.024.log	42302
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-11T04.24.15.024.log	857911
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-14T02.56.29.056.log	31303
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-14T04.23.28.023.log	47245
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-14T18.17.54.017.log	55825
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-14T21.06.46.006.log	58539
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-17T03.40.00.040.log	34468
+data_extracted/logs/1002385/DALI0STEOG__unzipped/ 2026-09-17T06.04.06.004.log	24690
+data_extracted/logs/1002385/DALI0STEOG__unzipped/peepster_logs.txt	88567
+data_extracted/logs/1002385/DALI0STEOG__unzipped/vpn_access_log.txt	19488870
+data_extracted/logs/1002385/DALI0STEOG__unzipped/vpn_error_log.txt	80686873
+data_extracted/logs/1003652/DAN62S90U8.zip	3373919
+data_extracted/logs/1003652/DAN62S90U8__unzipped/ 2026-08-16T13.20.52.020.log	35392
+data_extracted/logs/1003652/DAN62S90U8__unzipped/ 2026-08-16T14.21.47.021.log	31966
+...

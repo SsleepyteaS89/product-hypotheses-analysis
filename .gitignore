@@ -1,0 +1,9 @@
+db/
+data_extracted/
+work/
+*.duckdb
+*.log
+*.zip
+*.tar.gz
+.DS_Store
+__pycache__/

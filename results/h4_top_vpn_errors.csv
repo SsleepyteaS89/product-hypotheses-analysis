@@ -1,0 +1,51 @@
+message_norm,freq,n_users,n_sessions,android,ios,huawei,windows,macos,unknown
+app/dns: udp:<ip>:<n> cannot find the pending request,290035,392,477,283907,2072,0,12,2915,1129
+"app/dns: failed to retrieve response for z-m-gateway.facebook.com. > post ""<url> io: read/write on closed pipe",184223,180,220,184130,0,0,0,0,93
+"app/dns: failed to retrieve response for play.googleapis.com. > post ""<url> io: read/write on closed pipe",179145,380,454,178249,52,0,0,188,656
+"app/dns: failed to retrieve response for g.whatsapp.net. > post ""<url> io: read/write on closed pipe",176786,246,292,173842,3,0,0,19,2922
+"app/dns: failed to retrieve response for g-fallback.whatsapp.net. > post ""<url> io: read/write on closed pipe",168990,236,282,166099,0,0,0,0,2891
+"app/dns: failed to retrieve response for z-m-gateway.facebook.com. > post ""<url> context deadline exceeded",163678,211,256,163558,0,0,0,0,120
+"app/dns: failed to retrieve response for test-gateway.instagram.com. > post ""<url> io: read/write on closed pipe",145122,130,159,145057,0,0,0,0,65
+[<hex>] transport/internet/reality: reality: received real certificate (potential mitm or redirection),140189,9,12,24043,116146,0,0,0,0
+"app/dns: failed to retrieve response for test-gateway.instagram.com. > post ""<url> context deadline exceeded",109060,141,172,108398,18,0,0,0,644
+"app/dns: failed to retrieve response for play.googleapis.com. > post ""<url> context deadline exceeded",106610,438,520,105197,19,0,0,57,1337
+proxy/tun: connection was refused,96329,611,732,74042,16768,0,25,2916,2578
+"app/dns: failed to retrieve response for mtalk.google.com. > post ""<url> context deadline exceeded",95992,500,595,93357,0,0,0,854,1781
+"app/dns: failed to retrieve response for g.whatsapp.net. > post ""<url> context deadline exceeded",95227,280,327,93723,165,0,0,5,1334
+"app/dns: failed to retrieve response for mtalk.google.com. > post ""<url> io: read/write on closed pipe",91314,453,546,89211,0,0,0,1252,851
+"app/dns: failed to retrieve response for youtubei.googleapis.com. > post ""<url> io: read/write on closed pipe",86804,315,378,85034,101,0,0,0,1669
+"app/dns: failed to retrieve response for android.googleapis.com. > post ""<url> io: read/write on closed pipe",85498,272,335,85432,0,0,0,0,66
+"app/dns: failed to retrieve response for api.pipster.win. > post ""<url> io: read/write on closed pipe",71674,113,130,69150,0,0,0,1055,1469
+"app/dns: failed to retrieve response for api.whatsapp.net. > post ""<url> io: read/write on closed pipe",71266,191,232,70756,2,0,0,0,508
+"app/dns: failed to retrieve response for graph.facebook.com. > post ""<url> io: read/write on closed pipe",68278,334,398,67936,0,0,0,0,342
+"app/dns: failed to retrieve response for youtubei.googleapis.com. > post ""<url> context deadline exceeded",66919,341,412,66438,47,0,0,0,434
+"app/dns: failed to retrieve response for g-fallback.whatsapp.net. > post ""<url> context deadline exceeded",65790,228,271,65024,62,0,0,0,704
+"app/dns: failed to retrieve response for i.instagram.com. > post ""<url> context deadline exceeded",60619,150,180,60030,21,0,0,0,568
+"app/dns: failed to retrieve response for graph.facebook.com. > post ""<url> context deadline exceeded",57822,376,435,57044,24,0,0,0,754
+"app/dns: failed to retrieve response for api.whatsapp.net. > post ""<url> context deadline exceeded",56776,229,271,55014,112,0,0,0,1650
+"app/dns: failed to retrieve response for android.googleapis.com. > post ""<url> context deadline exceeded",56223,264,318,55872,0,0,0,0,351
+"app/dns: failed to retrieve response for play-fe.googleapis.com. > post ""<url> context deadline exceeded",47781,382,439,47132,0,0,0,0,649
+"app/dns: failed to retrieve response for app-measurement.com. > post ""<url> context deadline exceeded",47411,329,397,45779,303,0,0,0,1329
+"app/dns: failed to retrieve response for android.apis.google.com. > post ""<url> context deadline exceeded",46413,335,401,45678,0,0,0,0,735
+"app/dns: failed to retrieve response for play-fe.googleapis.com. > post ""<url> io: read/write on closed pipe",45596,339,402,45193,0,0,0,0,403
+"app/dns: failed to retrieve response for ire-oneid.shalltry.com. > post ""<url> context deadline exceeded",45094,102,112,45094,0,0,0,0,0
+"app/dns: failed to retrieve response for i.instagram.com. > post ""<url> io: read/write on closed pipe",44505,132,161,44456,0,0,0,0,49
+"app/dns: failed to retrieve response for ire-oneid.shalltry.com. > post ""<url> io: read/write on closed pipe",41306,80,90,41306,0,0,0,0,0
+"app/dns: failed to retrieve response for ms.applovin.com. > post ""<url> io: read/write on closed pipe",35179,96,106,35022,0,0,0,0,157
+"app/dns: failed to retrieve response for www.google.com. > post ""<url> context deadline exceeded",34612,325,384,31528,591,0,0,848,1645
+"app/dns: failed to retrieve response for ire-oneid.shalltry.com. > post ""<url> eof",34375,104,113,34375,0,0,0,0,0
+"app/dns: failed to retrieve response for i.ytimg.com. > post ""<url> io: read/write on closed pipe",31444,296,355,31129,36,0,0,1,278
+"app/dns: failed to retrieve response for www.google.com. > post ""<url> io: read/write on closed pipe",30933,274,325,27671,398,0,0,2605,259
+"app/dns: failed to retrieve response for ohttp-relay-safebrowsing-android.google.fastly-edge.com. > post ""<url> context deadline exceeded",30789,150,166,30614,0,0,0,0,175
+"app/dns: failed to retrieve response for mediation.goog. > post ""<url> io: read/write on closed pipe",26982,164,192,26961,0,0,0,0,21
+"app/dns: failed to retrieve response for web.facebook.com. > post ""<url> io: read/write on closed pipe",26307,112,149,26292,0,0,0,0,15
+"app/dns: failed to retrieve response for mobile.events.data.microsoft.com. > post ""<url> io: read/write on closed pipe",25685,36,36,24317,0,0,0,1368,0
+"app/dns: failed to retrieve response for ohttp-relay-safebrowsing-android.google.fastly-edge.com. > post ""<url> io: read/write on closed pipe",25079,147,169,25059,0,0,0,0,20
+"app/dns: failed to retrieve response for dns.google.com. > post ""<url> context deadline exceeded",24208,299,351,23347,172,0,0,331,358
+"app/dns: failed to retrieve response for prod-mediate-events.applovin.com. > post ""<url> io: read/write on closed pipe",23892,46,50,23860,0,0,0,0,32
+"app/dns: failed to retrieve response for connectivitycheck.gstatic.com. > post ""<url> io: read/write on closed pipe",23792,307,372,23649,0,0,0,0,143
+"app/dns: failed to retrieve response for www.googleapis.com. > post ""<url> io: read/write on closed pipe",23361,257,310,22906,54,0,0,202,199
+"app/dns: failed to retrieve response for ms.applovin.com. > post ""<url> context deadline exceeded",23001,87,94,21840,1,0,0,0,1160
+"app/dns: failed to retrieve response for android.apis.google.com. > post ""<url> io: read/write on closed pipe",22831,315,382,22772,0,0,0,0,59
+"app/dns: failed to retrieve response for redirector.googlevideo.com. > post ""<url> context deadline exceeded",22691,211,257,22476,19,0,0,0,196
+"app/dns: failed to retrieve response for sdkapi.dsp-api.moloco.com. > post ""<url> io: read/write on closed pipe",22575,59,67,22574,0,0,0,0,1

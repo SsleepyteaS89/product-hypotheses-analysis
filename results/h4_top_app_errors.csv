@@ -1,0 +1,26 @@
+message_norm,freq,n_users,n_sessions
+network exception,1156012,756,16847
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",234253,545,8797
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",223115,543,7980
+connect failed: timeoutexception after <ip>.<n>: future not completed,29743,496,4078
+handshake failed: timeoutexception after <ip>.<n>: future not completed,25583,488,3371
+dioexception [bad response]: this exception was thrown because the response has a status code of <n> and requestoptions.validatestatus was configured to throw for this status code.,24028,8,45
+"connect failed: websocketchannelexception: websocketexception: connection to <url> was not upgraded to websocket, http status code: <n>",14754,94,1201
+exception occurred on app resumed in lifecycle service: dioexception [unknown]: null,5730,430,3168
+"handshake failed: websocketchannelexception: websocketexception: connection to <url> was not upgraded to websocket, http status code: <n>",5715,268,663
+exception occurred during to get new configuration: dioexception [bad response]: this exception was thrown because the response has a status code of <n> and requestoptions.validatestatus was configured to throw for this status code.,5682,612,2560
+"error getting server config: dioexception(type=dioexceptiontype.badresponse, status=<n>, path=api/v2/location/link?autoselect=true, message=this exception was thrown because the response has a status code of <n> and requestoptions.validatestatus was configured to throw for this status code.",5672,620,2557
+"connect failed: platformexception(unexpected security result code, code: -<n>, message: user interaction is not allowed., -<n>, null)",5125,9,51
+retryinterceptor: retry failed at attempt <n> for api/v1/auth/verify,4842,455,2517
+connect failed: websocketchannelexception: handshakeexception: connection terminated during handshake,4731,241,848
+handshake failed: websocketchannelexception: handshakeexception: connection terminated during handshake,4434,235,735
+"dioexception [connection timeout]: the request connection took longer than <ip>.<n> and it was aborted. to get rid of this exception, try raising the requestoptions.connecttimeout above the duration of <ip>.<n> or improve the response time of the server.",4164,41,188
+"[vpnblocobserver] failed to schedule notification: platformexception(exact_alarms_not_permitted, exact alarms are not permitted, null, null)",3946,43,2353
+remoteconfig fetch failed. error: timeoutexception after <ip>.<n>: remoteconfig fetchandactivate exceeded <ip>.<n>.,3278,405,2033
+"connect failed: websocketchannelexception: socketexception: connection reset by peer (os error: connection reset by peer, errno = <n>), address = api.pipster.win, port = <n>",3017,136,414
+"handshake failed: websocketchannelexception: socketexception: connection reset by peer (os error: connection reset by peer, errno = <n>), address = api.pipster.win, port = <n>",2853,135,371
+"s3 config fetch failed. error: dioexception [connection timeout]: the request connection took longer than <ip>.<n> and it was aborted. to get rid of this exception, try raising the requestoptions.connecttimeout above the duration of <ip>.<n> or improve the response time of the server.",2846,415,1950
+retryinterceptor: retry failed at attempt <n> for api/v3/app/info,2345,294,951
+"[splashbloc] app init step failed: fetchappinfo. error: dioexception [connection timeout]: the request connection took longer than <ip>.<n> and it was aborted. to get rid of this exception, try raising the requestoptions.connecttimeout above the duration of <ip>.<n> or improve the response time of the server.",2086,289,863
+"exception occurred on app resumed in lifecycle service: dioexception [connection timeout]: the request connection took longer than <ip>.<n> and it was aborted. to get rid of this exception, try raising the requestoptions.connecttimeout above the duration of <ip>.<n> or improve the response time of the server.",1704,208,551
+"connect failed: websocketchannelexception: socketexception: connection refused (os error: connection refused, errno = <n>), address = api.pipster.win, port = <n>",1676,68,350

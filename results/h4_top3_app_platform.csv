@@ -1,0 +1,13 @@
+message_norm,platform,freq,n_users,n_sessions
+network exception,android,1079852,695,15636
+network exception,windows,42232,14,314
+network exception,huawei,21694,30,675
+network exception,macos,7550,11,79
+network exception,unknown,4296,57,94
+network exception,ios,388,5,56
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",android,229677,522,8539
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",huawei,3727,21,215
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",unknown,849,30,43
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",android,219026,521,7748
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",huawei,3241,20,190
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",unknown,848,29,42

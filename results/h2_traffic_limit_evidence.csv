@@ -1,0 +1,9 @@
+metric,value
+trafficLimitReached_events,2326
+trafficLimitReached_users,305
+TrafficLimitDisabled_events,585
+traffic_limit_disabled_events,0
+Ad_reward_granted_events,1795
+Ad_reward_granted_users,38
+traffic_events_total,86980
+users_with_traffic_limit_bloc,361

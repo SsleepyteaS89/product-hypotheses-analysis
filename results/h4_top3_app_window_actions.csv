@@ -1,0 +1,37 @@
+message_norm,action_tag,n_incidents,windows_with_action,total_occurrences,pct_incidents_with_action,baseline_per_30s,lift,fisher_p
+network exception,Dio Retry,1156012,1097773,40137927,94.962,0.28446,3.338,0.0
+network exception,Dio App Request,1156012,1088380,9774479,94.15,0.23105,4.075,0.0
+network exception,WebSocketService,1156012,1079912,20687610,93.417,0.4007,2.331,0.0
+network exception,WebSocketAccessTokenSync,1156012,1068272,8954596,92.41,0.1338,6.907,0.0
+network exception,WhitelistCheck,1156012,637597,13968116,55.155,0.04851,11.37,0.0
+network exception,WebSocketClient,1156012,340335,12389839,29.44,0.69458,0.424,0.0
+network exception,ApiDomainProvider,1156012,238233,7984327,20.608,0.18023,1.143,0.0
+network exception,Main,1156012,225741,15985422,19.528,0.55714,0.35,0.0
+network exception,ProfilePollingService,1156012,217578,2072847,18.821,0.2339,0.805,0.0
+network exception,NotificationManager,1156012,82995,429126,7.179,0.01019,7.047,0.0
+network exception,RemoteConfig,1156012,78780,1388067,6.815,0.01385,4.919,0.0
+network exception,CloudMessagingServiceFactory,1156012,78772,452505,6.814,0.00932,7.313,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketClient,234253,234250,6777817,99.999,0.69458,1.44,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketService,234253,234182,5518418,99.97,0.4007,2.495,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketAccessTokenSync,234253,223024,3034500,95.206,0.1338,7.116,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio Retry,234253,222997,9179432,95.195,0.28446,3.346,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio App Request,234253,218148,1723158,93.125,0.23105,4.031,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WhitelistCheck,234253,130298,2759953,55.623,0.04851,11.466,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",ApiDomainProvider,234253,51570,1133570,22.015,0.18023,1.221,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Main,234253,26935,1301952,11.498,0.55714,0.206,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",ProfilePollingService,234253,18311,171986,7.817,0.2339,0.334,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio Refresh,234253,9985,63562,4.262,0.03552,1.2,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",VpnDisconnectEventsService,234253,7904,112882,3.374,0.00227,14.869,0.0
+"connect failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",CyclicConnectionConfigManager,234253,6262,95075,2.673,0.02003,1.334,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketClient,223115,223053,5574161,99.972,0.69458,1.439,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketService,223115,223048,5491056,99.97,0.4007,2.495,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WebSocketAccessTokenSync,223115,223025,3034508,99.96,0.1338,7.471,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio Retry,223115,222662,9175718,99.797,0.28446,3.508,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio App Request,223115,217273,1717997,97.382,0.23105,4.215,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",WhitelistCheck,223115,130298,2759953,58.399,0.04851,12.039,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",ApiDomainProvider,223115,40436,1110496,18.123,0.18023,1.006,0.387777
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Main,223115,25760,1288683,11.546,0.55714,0.207,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",ProfilePollingService,223115,17148,169378,7.686,0.2339,0.329,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",Dio Refresh,223115,9851,63285,4.415,0.03552,1.243,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",VpnDisconnectEventsService,223115,7904,112882,3.543,0.00227,15.611,0.0
+"handshake failed: websocketchannelexception: socketexception: failed host lookup: <str> (os error: no address associated with hostname, errno = <n>)",CyclicConnectionConfigManager,223115,6199,95006,2.778,0.02003,1.387,0.0
