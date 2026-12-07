@@ -54,7 +54,22 @@ python3 run_sql.py sql/01_h1_device_account_distribution.sql h1_device_account_d
 
 ## Ограничения данных (кратко; полностью - `REPORT.md §4`)
 
-Нет байтового трафика в БД. `sub_limit`, `proxy_nodes`, `dashamail_lists`, `remna_*` не выгружены. Нет `error_code`, `session_id`, `device_id`, `action_type`, `plan_type`. `users.trial_used_at` NULL/дата; частично пустые `device_identifier`/`devices`. huawei vs android; ios мало. Валюты провайдеров (RUB/KZT/USD). `trial=t` paid vs real-paid. `pending`/`failed`. TZ. Что добавить в логи - в отчёте.
+Не всё, что хотелось бы проверить, есть в дампе. Часть выводов приходится оставлять частичными, а часть гипотез формулировать как "нужно собрать ещё данные".
+
+**Чего не хватает по данным.**
+
+- **Байтовый трафик.** В БД нет `bytes_*`; `user_connection_logs` и `proxy_user_connection_logs` фиксируют события подключения, но не объём. Не выгружен `sub_limit`; 15 ГБ/мес по байтам проверить нечем.
+- **Не выгружены таблицы.** `sub_limit`, `proxy_nodes`, `dashamail_lists`, `remna_*`.
+- **В потоке инцидентов нет.** `error_code`, `session_id`, `device_id`, `action_type`, `plan_type`; отдельных таблиц `incidents` и `actions` тоже нет.
+
+**Что заполнено не полностью.**
+
+- `users.trial_used_at` может быть NULL; `device_identifier` и `devices` частично пустые.
+- Huawei отделяется от Android через `brand` (`huawei` / `honor`) или HMS-маркеры, но далеко не везде; ios-сессий в логах мало.
+- `trial=t paid` не всегда равно реальной оплате; `pending` / `failed` не всегда финализированы.
+- Валюты провайдеров (RUB / KZT / USD) нельзя смешивать без конверсии; TZ в таблицах и логах различаются.
+
+**Что добавить.** Серверная `traffic_usage` с `bytes_up` / `bytes_down`, суточные и месячные агрегаты, `error_code`, `session_id`, `device_id`, `action_type`, `platform=huawei`, `app_version`, `screen`, `network_state`, `dns_server`, `trafficLimitReached`, отдельный `limit_period_start`, `monthly_used_bytes`. Подробности - в `REPORT.md §4`.
 
 ---
 
