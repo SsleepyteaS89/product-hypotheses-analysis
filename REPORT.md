@@ -2,7 +2,7 @@
 
 **Дата:** 2026-12-07 · **Движок:** DuckDB 2.0.1 (локально, `./analysis.duckdb`) · **Роль:** продуктовый аналитик.
 
-**Воспроизводимость.** Все агрегаты — `./results/*.csv`, все запросы — `./sql/*.sql` (пронумерованы `01_…14_…`).
+Все агрегаты сохраняю `./results/*.csv`, все запросы - `./sql/*.sql`, пронумерованы `01_…14_…`. Можно воспроизвести заново.
 Пайплайн: `extract_recursive.py` → `build_db.py` (`./analysis.duckdb`) → `scan_app.py` / `scan_vpn.py` (разбор логов) → `h4_window.py` → `run_sql.py sql/NN_*.sql`.
 **PII не выводится:** email/имена/хэши паролей, IP, push-токены, `device_identifier`, `remna_*`, `ga4_*`, `appmetrica_*`, raw `transactions.raw_response_payment`, `external_accounts.raw_info`, `sessions.ip_address`, `orders.payment_link` не попадают в отчёт и в `./results`. Сообщения ошибок нормализованы (удалены id/UUID/числа/timestamp/IP/URL/строки).
 
@@ -13,13 +13,13 @@
 ### 1.1 Что пришло (Шаг 1)
 В `./db/`: **35 таблиц-дампов CSV** (`;`-разделитель, UTF-8, BOM; **без шапки в большинстве**; шапка есть только у `user_connection_logs_*.csv`; `proxy_user_connection_logs.csv` вообще без заголовка) + папка `db_structure/` со структурой (`*.csv`: заголовок полей + `ALTER TABLE … FOREIGN KEY`) + **`logs.zip` (~5 ГБ)** + уже частично распакованные `./db/logs/<user_id>/<NAME>.zip`.
 
-**Проверка скачивания:** файлов `.icloud`, 0-байтных нет; всего файлов в `./db` — 859. **Архивов:** `logs.zip` + **926 вложенных `.zip`** (в `./db/logs/...` и внутри `logs.zip`; других `.tar/.rar/.7z` нет). Всё распаковано в `./data_extracted/` (рекурсивно, `unzip` + Python `zipfile`, `extract_recursive.py`); вложенные архивы → `…__unzipped/`. **Итог `./data_extracted` (~49 ГБ): `logs/<user_id>/<NAME>__unzipped/`, 59 750 `*.log` + 2 550 `*.txt` + 14 `*.md`.**
+**Проверка скачивания:** файлов `.icloud`, 0-байтных нет; всего файлов в `./db` - 859. **Архивов:** `logs.zip` + **926 вложенных `.zip`** (в `./db/logs/...` и внутри `logs.zip`; других `.tar/.rar/.7z` нет). Всё распаковано в `./data_extracted/` (рекурсивно, `unzip` + Python `zipfile`, `extract_recursive.py`); вложенные архивы → `…__unzipped/`. **Итог `./data_extracted` (~49 ГБ): `logs/<user_id>/<NAME>__unzipped/`, 59 750 `*.log` + 2 550 `*.txt` + 14 `*.md`.**
 
 Внутри каждого `<NAME>__unzipped/` (мобильное приложение, Flutter/Dart, пакет `com.vipin.pipster`):
-- `…T….log` — клиентский лог приложения `[Tag] thread ISO-ts [I/W/E/D] message` (первая строка `Running on Os.X; OS version …; App version …`);
-- `vpn_access_log.txt` — VPN-движок (Xray): `ts from … accepted … [tun-in -> …]` (байты не логируются);
-- `vpn_error_log.txt` — VPN-движок: `ts [Error] message` (инцидентный поток);
-- `peepster_logs.txt` — Android logcat (системный; маркеры `HMSSDK`, `com.huawei.hms`, HMS `error_code`);
+- `…T….log` - клиентский лог приложения `[Tag] thread ISO-ts [I/W/E/D] message` (первая строка `Running on Os.X; OS version …; App version …`);
+- `vpn_access_log.txt` - VPN-движок (Xray): `ts from … accepted … [tun-in -> …]` (байты не логируются);
+- `vpn_error_log.txt` - VPN-движок: `ts [Error] message` (инцидентный поток);
+- `peepster_logs.txt` - Android logcat (системный; маркеры `HMSSDK`, `com.huawei.hms`, HMS `error_code`);
 - иногда `pipster-net-probe.md`.
 
 **Идентификатор пользователя в логах** = имя папки `<user_id>` (= `users.id`); «сессия» = один `*.log`-файл. Отдельного `session_id`/`device_id`/`error_code` в потоке инцидентов **нет** (см. §4 ограничения).
@@ -38,13 +38,13 @@
 | app-логи | 59 750 сессий / **26 267 695 событий** / **1 827 849 `[E]`** | ~сентябрь 2026 |
 | VPN `[Error]` | **8 323 738** | внутри 844 `vpn_error_log.txt` |
 
-**Бизнес-сегменты (явно разделены, не смешиваем триал и free):**
+**Группы пользователей (явно разделены, триал и free не смешиваем):**
 - **paying** = есть `orders` `status='paid'` **AND `trial='f'` AND amount>0** → **19 284** (1.045 % от всех пользователей). Принимаемая «оплата» = реальный платёж, не trial-fee.
 - **trial** = `orders.trial='t'` OR `users.trial_used_at` не пуст → **31 654**. Триал продукта `product_trial`: `product_id=5` (Lite), `amount=1.00 USD`, `duration_days=3`, `enabled`.
 - **free** = без paying и без trial → **1 806 891**. **Бесплатного продукта в `subscribe` нет** (см. ниже); free = отсутствие подписки/оплаты.
 - `subscribe` содержит только `product_id` 5 (Lite-триал/платный, 63 921) и 2/3/4 (Silver/Gold/Diamond); **`product_id=1` (Basic/free) в `subscribe` не встречается**; платных заказов на `product_id=1` нет.
 
-**Тарифы (`product`, валюта USD; цены заказов — в валюте провайдера!):**
+**Тарифы (`product`, валюта USD; цены заказов - в валюте провайдера!):**
 | id | name | amount | роль |
 |---|---|---|---|
 | 1 | Basic | 0.00 | **free**, `limit_id=1`→`sub_limit` (таблица **не выгружена**); лимит 500 МБ/день (см. H2) |
@@ -55,7 +55,7 @@
 
 **Периоды (`product_periods`):** 1/6/12/24 мес. **Скидки (`product_period_discounts`):** 15 % за 6 мес, 30 % за 1 год, 60 % за 2 года. **`product.limit_id`→`sub_limit`, но `sub_limit` НЕ в дампе.**
 
-**Платёжные провайдеры (`payment_providers`):** `2 Yookassa` RUB, `1 TipTopPay` KZT, `3 Heleket` USD, `4 Robokassa` RUB. **`currency_rates`:** US→USD 1; RU→RUB 90; KZ→KZT 465. **`orders.amount`/`transactions.amount` — в валюте провайдера**, `product.amount` — USD; для H1/H3 конверсия валют не требуется (считаем факт платежа, не сумму). **`orders.trial`** отделяет trial-fee от реальной оплаты. `orders.pre_payment`, `orders.period_id`, `orders.provider_id`, `subscribe.order_id`, `subscribe.pre_payment`, `subscribe.next_period_id`, `subscribe.disabled_at`, `subscribe.next_product_id` учтены.
+**Платёжные провайдеры (`payment_providers`):** `2 Yookassa` RUB, `1 TipTopPay` KZT, `3 Heleket` USD, `4 Robokassa` RUB. **`currency_rates`:** US→USD 1; RU→RUB 90; KZ→KZT 465. **`orders.amount`/`transactions.amount` - в валюте провайдера**, `product.amount` - USD; для H1/H3 конверсия валют не требуется (считаем факт платежа, не сумму). **`orders.trial`** отделяет trial-fee от реальной оплаты. `orders.pre_payment`, `orders.period_id`, `orders.provider_id`, `subscribe.order_id`, `subscribe.pre_payment`, `subscribe.next_period_id`, `subscribe.disabled_at`, `subscribe.next_product_id` учтены.
 
 ---
 
@@ -67,8 +67,8 @@
 |---|---|---|
 | `user_id`, `device_id`/`install_id`, дата регистрации, платформа | `users.id`, `devices.device_identifier`, `users.created_at`, **платформа НЕ в `users`** | `user_id`→`users.id`; install_id→`devices.device_identifier`; reg→`users.created_at`; **platform**→`devices.os`/`devices.client_type`/`devices.brand` (DB) **или** `Os.*` в логе `Running on Os.X`; **huawei** = `devices.brand in ('huawei','honor')` (или HMS-маркер в логе). `users.role`='client'. |
 | `user_id`, `plan_type` free/trial/paid, `start_date`, `end_date`, сумма | `subscribe`, `orders`, `users.trial_used_at`, `product` | `subscribe.user_id`; **plan_type НЕ хранится явно**: free=нет подписки; trial=`orders.trial='t'`/`users.trial_used_at`/`subscribe`→trial-order; paid=`orders.status='paid' AND trial='f'`. `subscribe.created_at`, `subscribe.expired_time`; `orders.amount`. **`product_trial`**=триал; **`sub_limit` НЕ выгружен**. |
-| потребление трафика: `user_id`, дата, **байты**, тариф | **НЕТ байтовых полей в БД!** `user_connection_logs`(id,user_id,node_id,subscribe_id,created_at) / `proxy_user_connection_logs`(то же) | событие=подключение без байтов. **Единственные байты — app-лог `[TrafficLimitBloc]`** (`X bytes limit, Y bytes used`, `spent GB/max GB`); тариф=`bytes limit` (free=524 288 000). См. **H2**. |
-| логи действий клиента: `user_id`/`session_id`, `action_type`, `timestamp` | app `*.log` `[Tag] … [I/W/E/D] msg` | `user_id`=папка; `session`=имя `*.log`; **`action_type`≈`tag`** (+`level`,`message`,`message_norm`); `timestamp`. (В БД отдельной таблицы действий нет; `sessions` — только auth.) |
+| потребление трафика: `user_id`, дата, **байты**, тариф | **НЕТ байтовых полей в БД!** `user_connection_logs`(id,user_id,node_id,subscribe_id,created_at) / `proxy_user_connection_logs`(то же) | событие=подключение без байтов. **Единственные байты - app-лог `[TrafficLimitBloc]`** (`X bytes limit, Y bytes used`, `spent GB/max GB`); тариф=`bytes limit` (free=524 288 000). См. **H2**. |
+| логи действий клиента: `user_id`/`session_id`, `action_type`, `timestamp` | app `*.log` `[Tag] … [I/W/E/D] msg` | `user_id`=папка; `session`=имя `*.log`; **`action_type`≈`tag`** (+`level`,`message`,`message_norm`); `timestamp`. (В БД отдельной таблицы действий нет; `sessions` - только auth.) |
 | логи инцидентов: `user_id`/`session_id`, `error_code`/`error_message`, `platform`, `timestamp` | app `[E]`, `vpn_error_log.txt [Error]`, `peepster`, `metric_values.error_message`, `task_history.error_msg` | `user_id`=папка; `session`=файл; **`error_message`**=`message`→**`message_norm`**; `platform`; `timestamp`. **`error_code` НЕТ** в app/VPN-потоке (только HMS `error_code` в `peepster`, `metric_values`, `task_history.error_msg`). См. **H4**. |
 
 ### Полная карта таблиц (`./db/db_structure`)
@@ -93,7 +93,7 @@
 
 ## 3. Проверка гипотез (каждая отдельно: формулировка → метод → цифры → вывод → рекомендация)
 
-Знаменатели указаны явно. Скрипты — `./sql/`, CSV — `./results/`. SQL-плейсхолдеры `:name` — параметры.
+Знаменатели указаны явно. Скрипты - `./sql/`, CSV - `./results/`. `:name` в SQL - параметр, не часть запроса.
 
 ---
 
@@ -103,16 +103,20 @@
 
 **Метод.** `sql/01_h1_device_account_distribution.sql`, `sql/02_h1_multi_account_summary.sql`. Ключ устройства = `devices.device_identifier` (install_id; непустое, `user_id` не null). На устройство считаем `n_accounts=count(DISTINCT user_id)`. **had_trial** = аккаунт в `v_trial_users`. **paid** = аккаунт в `v_paying_users` (реальный платёж, не trial-fee); `n_paid_accounts` = # платящих аккаунтов на устройстве; `n_paid_any` (отдельно) = вообще любой `status='paid'`. **Знаменатель:** все устройства с непустым `device_identifier`, связанные ≥1 аккаунтом (**N=66 336**); и отдельно «% от multi-account». Триал и оплата не смешиваются.
 
-**Цифры** (`results/h1_multi_account_summary.csv`, `h1_device_account_distribution.csv`):
-- устройств с id **66 336**; **1 аккаунт 57 448 (86.6 %)**; **>1 аккаунта 8 888 (13.40 %)**; максимум аккаунтов на устройстве >300 (длинный хвост, `h1_device_account_distribution.csv`).
-- **multi-account + без оплаты** (ни один аккаунт не платил non-trial): **7 169** = **10.81 % всех устройств** / **80.66 % multi-account**.
-- stricter **multi-account + нет никакого `status='paid'`** (даже trial-fee): 6 758 / 76.04 % multi.
-- **multi-account + ≥1 аккаунт с триалом**: 2 082; из них **без оплаты 626** = **0.94 % всех** / **7.04 % multi-account** (non-trial-оплата); strictly no-paid-at-all **278**.
-- `total_trial_no_paid_accounts` = 21 703 (аккаунты с триалом и без платежа на multi-account-устройствах).
+**Цифры** (`results/h1_multi_account_summary.csv`, `h1_device_account_distribution.csv`).
+Устройств с заполненным id - **66 336**. Один аккаунт на устройство - **57 448 (86.6 %)**; больше одного - **8 888 (13.40 %)**; длинный хвост уходит за 300 аккаунтов. Дальше важно не перепутать условия:
 
-**Вывод. ЧАСТИЧНО ПОДТВЕРЖДЕНА.** Множественные аккаунты на устройстве реальны (**13.4 %**); **80.7 %** таких устройств **не платят**, и общий сигнал «multi-account без оплаты» значим (**10.8 % всех устройств**). Но узкий признак **«>1 аккаунт + триал + ноль оплат»** встречается редко (**~0.9–1 % всех; ~7 % multi; 626 / 278**) — отделить систематический «триал-фарминг» от обычной многоаккаунтности по текущим данным сложно. Оговорки: часть `device_identifier` пуста (1.38 М); устройство ≠ человек (шаринг); без `install_id` в инцидент-логах точнее не связать.
+- **multi-account + без оплаты** (ни один аккаунт не платил non-trial): **7 169**, это **10.81 % всех устройств** / **80.66 % multi-account**;
+- если считать оплатой любой `status='paid'`, включая trial-fee, таких устройств 6 758 (**76.04 % multi**);
+- **multi-account + хотя бы один триал**: 2 082; из них **без оплаты 626** (**0.94 % всех** / **7.04 % multi**); совсем без `paid` - **278**.
 
-**Рекомендация.** Ввести rate-limit триала **per `device_identifier`** (1 триал/устройство + cooldown + привязка к app-install/attestation: Play Integrity / App Attest / HMS), флаговать multi-account-no-paid устройства; добавить `device_identifier`/`install_id` в инцидент-логи; логировать `trial_granted`/`trial_denied`. Для узкого триал-фарминга анализировать подвыборку **multi+trial+nopaid (626/278)**. Возможно «ноль оплат» включает trial-fee — привести единое определение `paid`.
+`total_trial_no_paid_accounts` = 21 703: аккаунты с триалом и без платежа на multi-account-устройствах.
+
+**Вывод. ЧАСТИЧНО ПОДТВЕРЖДЕНА.** Множественные аккаунты на устройстве реальны (**13.4 %**). Основная часть таких устройств ничего не платит: **80.7 %** без оплаты; просто multi-account без оплаты встречается у **10.8 % всех**. Общий сигнал значим, но он не равен триал-фармингу.
+
+А вот узкий признак, ради которого гипотезу обычно и формулируют, **«>1 аккаунт + триал + ноль оплат»**, встречается редко (**~0.9-1 % всех; ~7 % multi; 626 / 278**). Отделить систематическое злоупотребление триалом от обычной многоаккаунтности по этим данным сложно. Оговорки: часть `device_identifier` пуста (1.38 М); устройство не равно человеку (шаринг); в инцидент-логах `install_id` нет, поэтому точнее не связать.
+
+**Рекомендация.** Ввести rate-limit триала **per `device_identifier`** (1 триал/устройство + cooldown + привязка к app-install/attestation: Play Integrity / App Attest / HMS), флаговать multi-account-no-paid устройства; добавить `device_identifier`/`install_id` в инцидент-логи; логировать `trial_granted`/`trial_denied`. Для узкого триал-фарминга анализировать подвыборку **multi+trial+nopaid (626/278)**. Возможно «ноль оплат» включает trial-fee - привести единое определение `paid`.
 
 ---
 
@@ -120,15 +124,15 @@
 
 **Формулировка.** Free-тариф с лимитами 500 МБ/день и 15 ГБ/мес; проверить фактическое распределение суточного/месячного трафика **только на free** (median/p90/p95/p99/max) и дать рекомендацию (завышены / адекватны / занижены). Триал **не** смешиваем с free.
 
-**Ключевая находка о данных.** **В серверном дампе БД НЕТ байтового трафика.** Ни одна таблица не содержит `bytes_*`/`traffic`/`usage`/`quota`. `user_connection_logs`/`proxy_user_connection_logs` = **события подключения без байтов**; `product.limit_id→sub_limit` **не выгружен**; `metric_values` — только бизнес-метрики (ARPU/MRR/черн/ретеншн). `product.amount`, лимиты **500 МБ/15 ГБ** берутся из задания/приложения, **не верифицируемы из БД**. (Полный скан заголовков всех CSV + app/VPN-логов подтвердил.)
+**Что видно по данным.** **В серверном дампе БД НЕТ байтового трафика.** Ни одна таблица не содержит `bytes_*`/`traffic`/`usage`/`quota`. `user_connection_logs`/`proxy_user_connection_logs` = **события подключения без байтов**; `product.limit_id→sub_limit` **не выгружен**; `metric_values` - только бизнес-метрики (ARPU, MRR, отток, удержание). `product.amount`, лимиты **500 МБ/15 ГБ** берутся из задания/приложения, **не верифицируемы из БД**. (Полный скан заголовков всех CSV + app/VPN-логов подтвердил.)
 
-**Метод A (честный прокси, DB-wide).** `sql/05_h2_free_activity_proxy.sql`. Только **free** (`v_free_users`, без paying/trial). Метрика — **число событий подключения `user_connection_logs` на user-day / на user-month** (НЕ байты; явно помечено). Период 2026-02-01…2026-09-29. **Это не позволяет сравнить с 500 МБ/15 ГБ.**
+**Метод A (честный прокси, DB-wide).** `sql/05_h2_free_activity_proxy.sql`. Только **free** (`v_free_users`, без paying/trial). Метрика - **число событий подключения `user_connection_logs` на user-day / на user-month** (НЕ байты; явно помечено). Период 2026-02-01…2026-09-29. **Это не позволяет сравнить с 500 МБ/15 ГБ.**
 
 **Метод B (реальные байты, app-лог `[TrafficLimitBloc]`, подвыборка).** Извлечены события `[TrafficLimitBloc]` из app-`*.log` (`traffic_events`, 86 980 событий; **361 user**):
 - `Traffic info changed: X bytes limit, Y bytes used`;
 - `Converting to GB: spent=…, max=…`; `Updating traffic: spent=… GB, max=… GB, limitReached=…`;
 - `trafficLimitReached`, `TrafficLimitDisabled` / `Traffic limit is disabled`, `Ad reward granted`.
-**Free-тариф подтверждён в клиенте:** `X bytes limit = 524 288 000` = **500 МБ**; `max=0.5 GB`; **`bytes used` сбрасывается ежедневно** (`0 bytes used` на границе дня); `TrafficLimitDisabled` + `null bytes limit` у не-free. (Наблюдался переход пользователя с paid `~2 ГБ` лимита на free `500 МБ`.) Paid-тарифы — большие лимиты (1 ГБ…10+ ГБ) или disabled.
+**Free-тариф подтверждён в клиенте:** `X bytes limit = 524 288 000` = **500 МБ**; `max=0.5 GB`; **`bytes used` сбрасывается ежедневно** (`0 bytes used` на границе дня); `TrafficLimitDisabled` + `null bytes limit` у не-free. (Наблюдался переход пользователя с paid `~2 ГБ` лимита на free `500 МБ`.) Paid-тарифы - большие лимиты (1 ГБ…10+ ГБ) или disabled.
 
 **Цифры** (`results/h2_*.csv`):
 
@@ -169,7 +173,7 @@
 
 **Формулировка.** Для каждого платного пользователя: дата первого free/trial и дата первой оплаты; сколько платят **без триала** vs **после триала**; медиана и среднее дней до оплаты; доля конверсии **до окончания триала**; проверить тезис **«все покупают после триала»**. Триал и free разделены.
 
-**Метод.** `sql/03_h3_payment_path.sql`, `sql/04_h3_trial_conversion.sql`. `first_free_trial_date = least(users.created_at, first trial_start)`. `trial_start = least(min(orders.trial='t'.created_at), users.trial_used_at)`. `first_payment = min(v_paid_orders.created_at)`. `days_to_payment = date_diff('day', first_free_trial_date, first_payment)` (+ отдельно от registration / trial_start). **had_trial**=в `v_trial_users`. **paid_without_trial**=paying ∧ ¬trial; **paid_after_trial**=paying ∧ trial. **Знаменатель:** paying users total **19 284**; conversion-before-end — от **trial users total 31 654**. **Длительность триала**=`product_trial.duration_days=3`. Первая оплата = non-trial paid (trial-fee не считается оплатой для H3; `orders.trial='f'`). Даты без TZ (orders/users naive UTC-подобные).
+**Метод.** `sql/03_h3_payment_path.sql`, `sql/04_h3_trial_conversion.sql`. `first_free_trial_date = least(users.created_at, first trial_start)`. `trial_start = least(min(orders.trial='t'.created_at), users.trial_used_at)`. `first_payment = min(v_paid_orders.created_at)`. `days_to_payment = date_diff('day', first_free_trial_date, first_payment)` (+ отдельно от registration / trial_start). **had_trial**=в `v_trial_users`. **paid_without_trial**=paying ∧ ¬trial; **paid_after_trial**=paying ∧ trial. **Знаменатель:** paying users total **19 284**; conversion-before-end - от **trial users total 31 654**. **Длительность триала**=`product_trial.duration_days=3`. Первая оплата = non-trial paid (trial-fee не считается оплатой для H3; `orders.trial='f'`). Даты без TZ (orders/users naive UTC-подобные).
 
 **Цифры** (`results/h3_payment_path.csv`, `h3_trial_conversion.csv`):
 | метрика | значение |
@@ -189,20 +193,22 @@
 | converted within 1 d / within 7 d | 362 / 11 571 |
 | `trial_start`=9999-12-31 fallback (нет даты триала) | отброшено из расчёта от trial_start |
 
-**Вывод. ТЕЗИС «ВСЕ ПОКУПАЮТ ПОСЛЕ ТРИАЛА» ОПРОВЕРГНУТ.** **32.85 %** платят **без** триала; **67.15 %** после; только **32.65 %** trial-users конвертируются **до окончания** 3-дневного триала (40.91 % когда-либо). Медиана ~**3 дня**, среднее ~**21.9** (хвост; платящие без триала — медиана **0 дн**, часто в день регистрации; значения из будущего/отрицательные отфильтрованы, `trial_start`-fallback 9999 отброшен; `trial_used_at` 1970 не встречается). `trial=t` order + `users.trial_used_at` + `subscribe→trial-order` дают согласованные ~22 197–31 654 trial. **`trial=t` order `status='paid'` (trial-fee) НЕ считается оплатой.**
+**Вывод. ТЕЗИС «ВСЕ ПОКУПАЮТ ПОСЛЕ ТРИАЛА» ОПРОВЕРГНУТ.** Платят **без** триала **32.85 %**, после триала **67.15 %**, и это не полная картина: у тех, кто платит без триала, медиана **0 дн** (часто в день регистрации), а у trial-users - **3.0**. По trial-users только **32.65 %** конвертируются **до окончания** 3-дневного триала; **40.91 %** платят когда-либо.
 
-**Рекомендация.** Не строить воронку «все через триал»; поддерживать оба пути; оптимизировать конверсию **до конца 3-дневного триала** (сейчас ~33 %); разбирать платящих без триала отдельно (медиана 0 дн — высоконамеренные); уточнить семантику trial-fee (`product_trial.amount=1 USD` vs `order.trial=t` суммы в RUB) и единое определение `paid`.
+Медиана общего времени до оплаты ~**3 дня**, среднее ~**21.9** с заметным хвостом. Отрицательные значения и значения "из будущего" отфильтрованы, `trial_start`-fallback 9999 отброшен; `trial_used_at` 1970 не встречается. По разным источникам trial (`orders.trial=t`, `users.trial_used_at`, `subscribe→trial-order`) считается ~22 197-31 654 trial. **`trial=t` order `status='paid'` (trial-fee) НЕ считается оплатой.**
+
+**Рекомендация.** Не строить воронку «все через триал»; поддерживать оба пути; оптимизировать конверсию **до конца 3-дневного триала** (сейчас ~33 %); разбирать платящих без триала отдельно (медиана 0 дн - высоконамеренные); уточнить семантику trial-fee (`product_trial.amount=1 USD` vs `order.trial=t` суммы в RUB) и единое определение `paid`.
 
 ---
 
 ### H4. Паттерны поведения → типовые ошибки
 
-**Формулировка.** Нормализовать `error_message` (убрать id/числа/timestamp); топ ошибок по частоте и числу затронутых пользователей; для топ-3 — какие **действия клиента в окне 30 сек до инцидента** встречаются **значимо чаще, чем в среднем по сессиям**; разбивка по платформам **android/ios/huawei**.
+**Формулировка.** Нормализовать `error_message` (убрать id/числа/timestamp); топ ошибок по частоте и числу затронутых пользователей; для топ-3 - какие **действия клиента в окне 30 сек до инцидента** встречаются **значимо чаще, чем в среднем по сессиям**; разбивка по платформам **android/ios/huawei**.
 
-**Метод.** `scan_app.py` → `app_events`(26 267 695)/`app_incidents`(1 827 849)/`sessions_logs`(59 750); `scan_vpn.py` → `vpn_error_log.txt`. **Источник инцидента (основной): app `[E]`.** (VPN-поток `vpn_error_log.txt [Error]`, **8.32 М**, приведён отдельно; `[W]` не считаем; `peepster`/`metric_values`/`task_history` — системные/серверные.) `sql/06_h4_top_app_errors.sql`, `sql/07_h4_platform_split.sql`, `sql/08_h4_window_30s.sql`, `sql/09_h4_top_vpn_errors.sql`.
+**Метод.** `scan_app.py` → `app_events`(26 267 695)/`app_incidents`(1 827 849)/`sessions_logs`(59 750); `scan_vpn.py` → `vpn_error_log.txt`. **Источник инцидента (основной): app `[E]`.** (VPN-поток `vpn_error_log.txt [Error]`, **8.32 М**, приведён отдельно; `[W]` не считаем; `peepster`/`metric_values`/`task_history` - системные/серверные.) `sql/06_h4_top_app_errors.sql`, `sql/07_h4_platform_split.sql`, `sql/08_h4_window_30s.sql`, `sql/09_h4_top_vpn_errors.sql`.
 **Нормализация `message_norm`:** lower; удалить ISO/UNIX timestamps, UUID, IP(v4/v6), URL, `host:port`, кавычки/строки, hex, **все числа→`<n>`**, `→<uuid>/<ip>/<url>/<str>/<hex>/<ts>`, схлопнуть пробелы; `message[:500]`. **`error_code` нет** в app/VPN-потоке.
-**Действие (`action_type`≈`tag`):** `[Tag]` + `level` + `message`, не-error (`level<>'E'`). **Окно:** `[t-30s, t)`, та же `user_id+session`. **baseline «в среднем по сессиям»:** `baseline_per_30s = Σcount(tag)/Σsession_seconds * 30` (+ отдельно `% sessions` с тегом). **Значимость:** `lift = pct_incidents_with_action / baseline` + **Fisher exact** (`scipy`) 2×2 (окно-с-действием vs без × baseline×N). `windows_with_action` = # инцидент-окон, содержащих действие ≥1 (не сумма). `total_occurrences` — сумма. **Знаменатель `pct_incidents_with_action` = n_incidents топ-ошибки.**
-**Платформа:** `Os.android/ios/windows/macos/androidTv`→android/ios/windows/macos; **huawei**=android + `devices.brand in ('huawei','honor')`; остальное `unknown`. *(Помечать по `peepster` `com.huawei.hms` как «provider not found» — ложноположительное для не-Huawei; **отброшено**.)*
+**Действие (`action_type`≈`tag`):** `[Tag]` + `level` + `message`, не-error (`level<>'E'`). **Окно:** `[t-30s, t)`, та же `user_id+session`. **baseline «в среднем по сессиям»:** `baseline_per_30s = Σcount(tag)/Σsession_seconds * 30` (+ отдельно `% sessions` с тегом). **Значимость:** `lift = pct_incidents_with_action / baseline` + **Fisher exact** (`scipy`) 2×2 (окно-с-действием vs без × baseline×N). `windows_with_action` = # инцидент-окон, содержащих действие ≥1 (не сумма). `total_occurrences` - сумма. **Знаменатель `pct_incidents_with_action` = n_incidents топ-ошибки.**
+**Платформа:** `Os.android/ios/windows/macos/androidTv`→android/ios/windows/macos; **huawei**=android + `devices.brand in ('huawei','honor')`; остальное `unknown`. *(Помечать по `peepster` `com.huawei.hms` как «provider not found» - ложноположительное для не-Huawei; **отброшено**.)*
 
 **Цифры** (`results/h4_*.csv`):
 
@@ -219,17 +225,17 @@
 6. `dioexception [bad response]: …status code of <n>…` 24 028 / … ; `connect failed: websocketchannelexception: websocketexception: connection to <url> was not upgraded to websocket…` 14 754; `exception occurred on app resumed…dioexception [unknown]: null` 5 730; `exception occurred during to get new configuration…` 5 682; `error getting server config: dioexception(type=dioexceptiontype.badresponse…` 5 672; `connect failed: platformexception(unexpected security result code…` 5 125; `retryinterceptor: retry failed at attempt <n> for api/v1/auth/verify` 4 842; `connect failed…connection terminated during handshake` 4 731; `handshake failed…connection terminated during handshake` 4 434; `…remoteconfig fetchandactivate…` 3 278; `…connection reset by peer…`; `[vpnblocobserver] failed to schedule notification…exact_alarms_not_permitted`; `error waiting for yandex oauth token…`.
 
 **Топ-3 + платформы** (`h4_top3_app_platform.csv`, скорректированный huawei):
-- `network exception` — **android 1 079 852**, huawei **21 694**, windows 42 232, macos 7 550, unknown 4 296, **ios 388**;
-- `connect failed…host lookup` — **android 229 677**, huawei **3 727**, unknown 849 (ios/windows ~0);
-- `handshake failed…host lookup` — **android 219 026**, huawei **3 241**, unknown 848 (ios/windows ~0).
+- `network exception` - **android 1 079 852**, huawei **21 694**, windows 42 232, macos 7 550, unknown 4 296, **ios 388**;
+- `connect failed…host lookup` - **android 229 677**, huawei **3 727**, unknown 849 (ios/windows ~0);
+- `handshake failed…host lookup` - **android 219 026**, huawei **3 241**, unknown 848 (ios/windows ~0).
 **`ios` почти отсутствует в инцидентах** (ios-сессий 197; ios-инцидентов 762; в топ-3 ios ~0).
 
-**VPN-поток** (`h4_top_vpn_errors.csv`, **8 323 738 `[Error]`**, нормализация; `h4_vpn_platform_totals`: android 7 948 646, ios 159 024, macos 112 991, unknown 102 075, windows 1 002; huawei не отделяется — Os.android):
+**VPN-поток** (`h4_top_vpn_errors.csv`, **8 323 738 `[Error]`**, нормализация; `h4_vpn_platform_totals`: android 7 948 646, ios 159 024, macos 112 991, unknown 102 075, windows 1 002; huawei не отделяется - Os.android):
 1. `app/dns: udp:<ip>:<n> cannot find the pending request` **290 035** / … / **huawei-теги см. CSV**
 2. `app/dns: failed to retrieve response for z-m-gateway.facebook.com. > post <url> io: read/write on closed pipe` 184 223
 3. `app/dns: failed to retrieve response for play.googleapis.com. > post <url> io: read/write on closed pipe` 179 145
 4. `app/dns: failed to retrieve response for g.whatsapp.net. > …` 176 786; `g-fallback.whatsapp.net…` 168 990; `z-m-gateway…context deadline exceeded` 163 678; `test-gateway.instagram.com…` 145 122 / 109 060; **`transport/internet/reality: reality: received real certificate (potential mitm or redirection)`** 140 189 / 9 user; `proxy/tun: connection was refused` 96 329… (см. CSV).
-**Суть VPN:** подавляющее большинство — **DNS (`app/dns`) + `read/write on closed pipe` + `context deadline exceeded` + `failed host lookup`**, `proxy/tun`, `reality` cert-MITM; **не пользовательские действия, а сетевая нестабильность.**
+**Суть VPN:** подавляющее большинство - **DNS (`app/dns`) + `read/write on closed pipe` + `context deadline exceeded` + `failed host lookup`**, `proxy/tun`, `reality` cert-MITM; **не пользовательские действия, а сетевая нестабильность.**
 
 **30-секундный анализ ДО инцидента** (`h4_top3_app_window_actions.csv`, окно `[t-30s,t)`, та же сессия; `pct_incidents_with_action` vs `baseline_per_30s`, `lift`, `fisher_p`, `windows_with_action`, `total_occurrences`):
 
@@ -237,22 +243,26 @@
 *#2 `connect failed…host lookup` (N=234 253):* `WebSocketClient` **99.999 %**, `WebSocketService` **99.97 %**, `WebSocketAccessTokenSync` 95.2 % (7.12), `Dio Retry` 95.2 % (3.35), `Dio App Request` 93.1 % (4.03), `WhitelistCheck` 55.6 % (11.47), `VpnDisconnectEventsService` 3.37 % (**14.87**), `CyclicConnectionConfigManager` 2.67 %, `Dio Refresh`, `ApiDomainProvider`…
 *#3 `handshake failed…host lookup` (N=223 115):* `WebSocketClient` **99.97 %**, `WebSocketService` **99.97 %**, `WebSocketAccessTokenSync` 99.96 % (7.47), `Dio Retry` 99.8 % (3.51), `Dio App Request` 97.4 % (4.22), `WhitelistCheck` 58.4 % (12.04), `VpnDisconnectEventsService` 3.54 % (**15.61**), `Dio Refresh`, `CyclicConnectionConfigManager`, `ApiDomainProvider` (p=0.39), `Main`, `ProfilePollingService`…
 
-**Значимо `pct > baseline`, `lift>1`, `fisher_p<0.05`.** Общий паттерн для топ-3: **перед сетевой ошибкой почти всегда идут `WebSocket*`-события, `Dio Retry`/`Dio App Request`, `WhitelistCheck`, `VpnDisconnectEventsService`, `ApiDomainProvider`, `CyclicConnectionConfigManager`, `RemoteConfig`** — i.e. **автоматические ретраи/переподключения и сетевая проверка**, а не «ручное» действие пользователя. **`WhitelistCheck`** (lift ~11–12) и **`VpnDisconnectEventsService`** (lift ~15) выделяются сильнее.
+**Значимо `pct > baseline`, `lift>1`, `fisher_p<0.05`.** Общий паттерн для топ-3: **перед сетевой ошибкой почти всегда идут `WebSocket*`-события, `Dio Retry`/`Dio App Request`, `WhitelistCheck`, `VpnDisconnectEventsService`, `ApiDomainProvider`, `CyclicConnectionConfigManager`, `RemoteConfig`** - i.e. **автоматические ретраи/переподключения и сетевая проверка**, а не «ручное» действие пользователя. **`WhitelistCheck`** (lift ~11-12) и **`VpnDisconnectEventsService`** (lift ~15) выделяются сильнее.
 
 **Оговорки.** (а) `network exception` N=1.15 М перекрывает почти все сессии → `fisher_p→0`, baseline самореферентен; смотреть `lift`/`pct`, а не только `p`. (б) `action=tag`, не семантическое действие; «действия клиента» = всё не-`E`. (в) `network exception`/`Dio Retry`/`WebSocket*` сами сетевые. (г) окно в пределах одной `session`; сессии коротки. (д) **`error_code` отсутствует.** (е) платформа per-session; huawei через DB-brand. 
 
-**Вывод. ПОДТВЕРЖДЕНО.** Топ ошибок — сетевые/VPN (`network exception`, websocket `failed host lookup`, `handshake`, `timeout`, DNS `app/dns`, `proxy/tun`, `reality` cert), нормализация работает; раскладка android ≫ huawei ≫ windows > macos ≫ ios; для топ-3 в окне 30 с **значимо чаще** `WebSocket*`, `Dio Retry`/`Dio App Request`, `WhitelistCheck`, `VpnDisconnectEventsService`, `ApiDomainProvider`, `CyclicConnectionConfigManager`, `RemoteConfig`. 
+**Вывод. ПОДТВЕРЖДЕНО.** Топ ошибок - сетевые/VPN (`network exception`, websocket `failed host lookup`, `handshake`, `timeout`, DNS `app/dns`, `proxy/tun`, `reality` cert); нормализация работает. По платформам больше всего Android, затем Huawei / Windows / macOS, iOS в конце; раскладка android ≫ huawei ≫ windows > macos ≫ ios.
+
+Для топ-3 в окне 30 с **значимо чаще**, чем в среднем по сессиям, идут `WebSocket*`, `Dio Retry` / `Dio App Request`, `WhitelistCheck`, `VpnDisconnectEventsService`, `ApiDomainProvider`, `CyclicConnectionConfigManager`, `RemoteConfig`. То есть большая часть перед ошибкой - автоматическая работа клиента, не действие человека. 
 
 **Рекомендация.** Адресовать **сетевую нестабильность/ DNS / `reality`-сертификаты / `failed host lookup` / `proxy/tun`** (retry-backoff, DNS-fallback, `connection was refused`, websocket-reconnect, `WhitelistCheck`-логика, HMS/push, `exact_alarms`, `Yandex OAuth`); собрать **`error_code` + `error_message` + `session_id` + `device_id`/`install_id` + `action_type` + `platform`(android/ios/**huawei**) + `timestamp`** в единый incident-stream; **разделять `[W]`/`[E]`**; учитывать **huawei-специфику (HMS)**; отдельный ios-мониторинг (мало данных). **Что добавить в логи:** `error_code`, `session_id`, `device_id`, `action_type`, `app_version`, `platform=huawei`, `screen`, `user_id`, структурные `network_state`/`dns_server`, длительность, `bytes` для VPN, отдельный `trafficLimitReached`.
 
 ---
 
-### H5+. Свободные гипотезы (с цифрами, тот же формат)
+### H5+. Свободные гипотезы
+
+Что ещё показали данные. Ниже не отдельные таблицы ради отчёта, а то, что реально проверялось тем же путём: сначала запрос, потом цифры, потом осторожный вывод.
 
 #### H5a. Реферальная программа повышает конверсию
 **Метод.** `sql/10_h5_referral_conversion.sql`. referred = `referral_code_used.referal_user_id` ∪ `referral_history.referal_id`. baseline = все users. **Знаменатель:** referred_total vs total_users. `results/h5_referral_conversion.csv`.
 **Цифры.** total **1 844 880**; baseline paying **1.0453 %**; **referred 581**; referred paying **122 (20.998 %)**; referred trial **121 (20.8 %)**; referred referrer (`referral_code_used` distinct referer 495; `referral_history` 389; `referral_config` 1; accrual Σ ~10 350.45 RUB). **~20× baseline.**
-**Вывод. ПОДТВЕРЖДЕНО** (но n=581; корреляция, не причинность; referred-выборка самоотбор). **Рекомендация:** развивать referral; A/B; сегментировать referred; проверить качество/удержание referred-платящих.
+**Вывод. ПОДТВЕРЖДЕНО** (но n=581; корреляция, не причинность; referred-выборка самоотбор). Referral выглядит сильным каналом: платящих среди referred примерно в 20 раз больше, чем в среднем. Поэтому, если цель - платящие аккаунты, referral стоит не бросать; полезно сравнить качество referred-платящих (удержание, суммы, источник приглашения) и проверить эффект через A/B, а не только по корреляции.
 
 #### H5b. Конверсия зависит от платформы
 **Метод.** `sql/11_h5_platform_conversion.sql`. Платформа user-level (`devices`; huawei=brand huawei/honor; ios; android; windows; macos; unknown). **Знаменатель:** users на платформе. `results/h5_platform_conversion.csv`.
@@ -267,7 +277,7 @@
 #### H5d. Неуспешный заказ не отсекает пользователя: retry → оплата
 **Метод.** `sql/13_h5_order_retry.sql`. **Знаменатель:** users с ≥1 `status='failed'`. `results/h5_order_retry.csv`.
 **Цифры.** **28 080** users с failed; из них **9 907** later paid-non-trial = **35.28 %**. 
-**Вывод. ПОДТВЕРЖДЕНО.** Восстановление после failed частое. **Рекомендация:** retry-UX, уведомления, разбор `raw_response_payment`, `pending`-чистка, сегмент «failed» для ре-таргета.
+**Вывод. ПОДТВЕРЖДЕНО.** Среди **28 080** пользователей с `failed`-заказом **9 907** позже делают non-trial paid - **35.28 %**. По сути, почти треть тех, кто однажды не смог заплатить, возвращается и оплачивает. **Рекомендация:** не считать `failed` потерянным; сделать retry-сценарий, понятное сообщение об ошибке, письмо/пуш и разобрать `raw_response_payment` по причинам.
 
 #### H5e. Free-тариф: подтверждённый 500 МБ-лимит + ad-reward (см. H2)
 `[TrafficLimitBloc]`: `524288000 bytes limit`, `max=0.5 GB`, суточный сброс; `trafficLimitReached` **2 326/305**; `Ad reward granted` **1 795/38**; `TrafficLimitDisabled` **585/26**. `sql/14_h2_traffic_limit.sql`. **Подтверждено;** требует серверных байтов (H2).
@@ -276,13 +286,13 @@
 
 ## 4. Список выявленных ограничений
 
-1. **Нет байтового трафика.** Ни одна таблица БД не содержит `bytes_*`; `user_connection_logs`/`proxy_user_connection_logs` — события без объёма; `vpn_access_log.txt` (Xray) без байтов. **H2 byte-анализ невозможен из дампа**; есть app-лог `[TrafficLimitBloc]` (подвыборка, ~сентябрь 2026, n=64 free-limit + 305 `trafficLimitReached`). **`sub_limit` не выгружен** (`product.limit_id`→нет таблицы); лимиты 500 МБ/день (524288000, суточный сброс) подтверждены клиентом, **15 ГБ/мес не верифицируемо**. Прокси по событиям подключения **не переводится в МБ/ГБ**.
+1. **Нет байтового трафика.** Ни одна таблица БД не содержит `bytes_*`; `user_connection_logs`/`proxy_user_connection_logs` - события без объёма; `vpn_access_log.txt` (Xray) без байтов. **H2 byte-анализ невозможен из дампа**; есть app-лог `[TrafficLimitBloc]` (подвыборка, ~сентябрь 2026, n=64 free-limit + 305 `trafficLimitReached`). **`sub_limit` не выгружен** (`product.limit_id`→нет таблицы); лимиты 500 МБ/день (524288000, суточный сброс) подтверждены клиентом, **15 ГБ/мес не верифицируемо**. Прокси по событиям подключения **не переводится в МБ/ГБ**.
 2. **`plan_type` не хранится явно.** Нет поля free/trial/paid; **бесплатный продукт (`product_id=1`) отсутствует в `subscribe`/`orders`**; trial-fee (`orders.trial=t status=paid`) vs реальная оплата (`trial='f'`) требует явного определения `paid`; `users.trial_used_at` **не** 1970 (NULL или дата); `users.logout_at`=`1970-01-01` у 1 844 865; `devices.last_seen`=`0001-01-01` у всех. Семантика `product_trial.amount=1 USD` vs `order.trial=t` суммы в RUB неясна.
-3. **`error_code` отсутствует** в incident-потоке (app `[E]`, `vpn_error_log`, `peepster` app-часть); `error_message`→нормализован; **`session_id`/`device_id` в инцидент-логах нет** (связь только через папку `<user_id>` + имя `*.log`); **`action_type` не формализован** (`tag`); **`[W]`/`[D]`** не считаем инцидентами; платформа per-session + huawei через DB; `peepster` `com.huawei.hms` как «provider not found» — ложноположительное для не-Huawei (отброшено); **`error_code` в HMS `peepster`** есть отдельно.
+3. **`error_code` отсутствует** в incident-потоке (app `[E]`, `vpn_error_log`, `peepster` app-часть); `error_message`→нормализован; **`session_id`/`device_id` в инцидент-логах нет** (связь только через папку `<user_id>` + имя `*.log`); **`action_type` не формализован** (`tag`); **`[W]`/`[D]`** не считаем инцидентами; платформа per-session + huawei через DB; `peepster` `com.huawei.hms` как «provider not found» - ложноположительное для не-Huawei (отброшено); **`error_code` в HMS `peepster`** есть отдельно.
 4. **Платформа.** `users` не хранит платформу; `devices.*` заполнено не везде (**1.38 М без `device_identifier`; ~1.18 М user без связанного device/brand**); `huawei` отдельно от `android` только через `brand`/`honor`/HMS; app-лог `Os.android` не отличает huawei; **ios-сессий в логах мало (197)**; `androidTv`/`windows`/`macos` отдельные; `client_type` шум (`'string'`,`null`). Android / iOS / Huawei требуют сверки источников.
 5. **Связность.** `device_identifier` часто пуст; `subscribe` не содержит free; `subscribe.order_id`↔`orders.id`, `subscribe_id` в `user_connection_logs` часто пуст; `subscribe.product_id=5` смешивает trial и платный Lite (разделяем через `orders.trial`/`users.trial_used_at`/`subscribe.order_id`); `users.role`='client'; `is_was_guest`,`beta_tester`.
 6. **Нет выгрузки:** `sub_limit`, `proxy_nodes`, `dashamail_lists`, `remna_*`, `proxy_categories`, `product_limit`. Нет **отдельной таблицы `incidents`** и **`actions`**.
-7. **Валюта/суммы.** `orders.amount`/`transactions.amount` в валюте провайдера (RUB/KZT/USD); `product.amount` USD; `currency_rates` (US/RU/KZ); `metric_values` (ARPU/MRR/…) — не используем для H1/H3; `orders.amount` может быть `0` при `status='paid'` (исключаем для paying); `trial=t` отдельно.
+7. **Валюта/суммы.** `orders.amount`/`transactions.amount` в валюте провайдера (RUB/KZT/USD); `product.amount` USD; `currency_rates` (US/RU/KZ); `metric_values` (ARPU/MRR/…) - не используем для H1/H3; `orders.amount` может быть `0` при `status='paid'` (исключаем для paying); `trial=t` отдельно.
 8. **Время.** `users`/`orders` naive (без TZ); `sessions`/`subscribe` с `+03`; `proxy_user_connection_logs`/`user_connection_logs` naive UTC-подобные; app-лог ISO без TZ; `vpn_error_log` `YYYY/MM/DD`. Смешение TZ не всегда корректируется; **`user_connection_logs` 2026-02…2026-09; app-логи ~сентябрь 2026; `orders` 2025-04…2026-09; `users` 2024-11…2026-09; `sessions` 2025-06…; `subscribe` 2025-04…; `proxy` 2026-03…; VPN-логи ~сентябрь 2026**; `users.created_at` не 1970; `users.logout_at`=1970 у 1.84M; `trial_used_at` не 1970; `devices.last_seen`=0001 у всех. **`device_code`/`advertising_ids`** не использованы глубоко.
 9. **H4 оговорки.** `network exception` N=1.15 М доминирует → `fisher_p→0`, baseline самореферентен; `lift`/`pct` важнее `p`; `action=tag`; `WebSocket*`/`Dio Retry` сами сетевые; окно внутри сессии; часть app `[E]`=шум; VPN-поток отдельный, huawei в нём не отделяется; `message_norm` `<n>`/`<ip>.<n>` артефакты; PII в `message` нормализуется, но редкие `<str>`-остатки не выводим.
 10. **H1.** Устройство≠человек; шаринг; часть `device_identifier` пуста; multi-account-хвост; определение `paid` (non-trial vs any-paid) меняет 626→278; «значима» не имеет жёсткого числового порога в задании.
@@ -301,7 +311,7 @@
 | **H1** Повторные регистрации ради триала | **Частично подтверждена** | devices 66 336; multi **13.40 %**; multi+no-paid **7 169 (10.81 % all / 80.66 % multi)**; multi+trial+no-paid **626 (7.04 % multi)** / strictly 278 | `sql/01`,`sql/02` | `h1_*.csv` |
 | **H2** Free-лимиты 500 МБ/день + 15 ГБ/мес | **Частично / не подтверждено на байтовом уровне** | **нет байтов в БД**; free=500 МБ **524288000** + суточный сброс (app); log-subset free daily MB median **78.95** p90 **366.9** p95 **462.9** p99 **582.4** max **802.1**; 4.26 % days≥500; `trafficLimitReached` **2326/305**; **ad-reward** 1795/38; `TrafficLimitDisabled` 585; **15 ГБ/мес не проверить**; `sub_limit` не выгружен; прокси событий отдельно | `sql/05`,`sql/14` | `h2_*.csv` |
 | **H3** Путь до оплаты | **«Все покупают после триала» ОПРОВЕРГНУТ** | paying **19 284**; **no-trial 6 335 (32.85 %)**; **after-trial 12 949 (67.15 %)**; median **3.0** / mean **21.9** d; trial-start median 3.0/mean 5.24; no-trial median **0**; trial total **31 654** (3 d); ever-paid-after-trial **40.91 %**; **converted before trial end 10 336 (32.65 %)**; within1d 362 / within7d 11 571 | `sql/03`,`sql/04` | `h3_*.csv` |
-| **H4** Поведение → типовые ошибки | **Подтверждена** | sessions **59 750**; events **26.27 М**; app-[E] **1.83 М**; VPN `[Error]` **8.32 М**; top `network exception` **1 156 012**; `connect failed…host lookup` 234 253; `handshake failed…host lookup` 223 115; DNS `app/dns` …; `proxy/tun`; `reality` cert; platforms android ≫ huawei ≫ windows > macos ≫ **ios 762**; **30s-window**: `WebSocket*`,`Dio Retry`/`Dio App Request`,`WhitelistCheck`,`VpnDisconnectEventsService`,`ApiDomainProvider`,`CyclicConnectionConfigManager`,`RemoteConfig`, lift>1, `fisher_p<0.05`; `WhitelistCheck` ~11–12, `VpnDisconnectEventsService` ~15; **`error_code` нет** | `sql/06–09`, `scan_app.py`,`scan_vpn.py`,`h4_window.py` | `h4_*.csv` |
+| **H4** Поведение → типовые ошибки | **Подтверждена** | sessions **59 750**; events **26.27 М**; app-[E] **1.83 М**; VPN `[Error]` **8.32 М**; top `network exception` **1 156 012**; `connect failed…host lookup` 234 253; `handshake failed…host lookup` 223 115; DNS `app/dns` …; `proxy/tun`; `reality` cert; platforms android ≫ huawei ≫ windows > macos ≫ **ios 762**; **30s-window**: `WebSocket*`,`Dio Retry`/`Dio App Request`,`WhitelistCheck`,`VpnDisconnectEventsService`,`ApiDomainProvider`,`CyclicConnectionConfigManager`,`RemoteConfig`, lift>1, `fisher_p<0.05`; `WhitelistCheck` ~11-12, `VpnDisconnectEventsService` ~15; **`error_code` нет** | `sql/06-09`, `scan_app.py`,`scan_vpn.py`,`h4_window.py` | `h4_*.csv` |
 | **H5a** Referral → конверсия | **Подтверждена** | referred **581**; paying **122 (20.998 %)** vs baseline **1.0453 %** (~20×); trial 121 | `sql/10` | `h5_referral_conversion.csv` |
 | **H5b** Platform → конверсия | **Подтверждена** | ios **5.13 %** > huawei **3.39 %** > android **2.70 %** > windows 1.96 > macos 1.74; unknown ~0.008 | `sql/11` | `h5_platform_conversion.csv` |
 | **H5c** Provider → paid-rate | **Подтверждена** | Yookassa **51.86 %**; TipTopPay 5.12 %; Heleket 6.25 %; null 100 %(149) | `sql/12` | `h5_payment_provider.csv` |
